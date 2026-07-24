@@ -113,6 +113,11 @@
     <string name="lift_status_open">Otvoren</string>
     <string name="lift_status_closed">Zatvoren</string>
     <string name="lift_status_on_hold">Na čekanju</string>
+    <string name="ski_lift_t_bar">Sidro</string>
+    <string name="ski_lift_4_seat">Četvorosjed</string>
+    <string name="ski_lift_6_seat">Šestosjed</string>
+    <string name="ski_lift_2_seat">Dvosjed</string>
+    <string name="ski_lift_gondola">Gondola</string>
     <string name="last_updated">Ažurirano %1$s</string>
     <string name="hub_lifts_open">%1$d/%2$d otvoreno</string>
     <string name="hub_temp_placeholder">—</string>
@@ -128,6 +133,7 @@
     <string name="resort_status_partial">Djelimično</string>
     <string name="resort_status_closed">Zatvoreno</string>
     <string name="resort_status_unknown">Nepoznato</string>
+    <string name="resort_status_no_data">Nema podataka</string>
     <string name="resort_data_unavailable">Nema podataka</string>
     <string name="hub_quick_weather">Vrijeme</string>
     <string name="hub_quick_webcams">Kamere</string>

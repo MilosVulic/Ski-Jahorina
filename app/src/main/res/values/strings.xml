@@ -104,6 +104,7 @@
     <string name="empty_stale_text">We couldn\'t load fresh data. Tap Retry to try again.</string>
     <string name="empty_warming_headline">Getting ready</string>
     <string name="empty_warming_text">Server is warming up. This usually takes a few seconds.</string>
+    <string name="weather_loading">Loading weather…</string>
     <string name="search_lift_hint">Search lift</string>
     <string name="lift_filter_all">All</string>
     <string name="lift_filter_open">Open</string>
@@ -112,6 +113,11 @@
     <string name="lift_status_open">Open</string>
     <string name="lift_status_closed">Closed</string>
     <string name="lift_status_on_hold">On hold</string>
+    <string name="ski_lift_t_bar">T-bar lift</string>
+    <string name="ski_lift_4_seat">4-seat chairlift</string>
+    <string name="ski_lift_6_seat">6-seat chairlift</string>
+    <string name="ski_lift_2_seat">2-seat chairlift</string>
+    <string name="ski_lift_gondola">Gondola</string>
     <string name="last_updated">Updated %1$s</string>
     <string name="hub_lifts_open">%1$d/%2$d open</string>
     <string name="hub_temp_placeholder">—</string>
@@ -128,6 +134,7 @@
     <string name="resort_status_partial">Partial</string>
     <string name="resort_status_closed">Closed</string>
     <string name="resort_status_unknown">Unknown</string>
+    <string name="resort_status_no_data">No data</string>
     <string name="resort_data_unavailable">No live data yet</string>
     <string name="hub_quick_weather">Weather</string>
     <string name="hub_quick_webcams">Webcams</string>

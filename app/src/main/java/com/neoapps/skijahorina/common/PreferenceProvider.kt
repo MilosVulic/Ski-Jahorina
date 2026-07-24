@@ -31,4 +31,8 @@ object PreferenceProvider : KotprefModel() {
     /** Cached JSON from GET /v1/ads-config/{appId}. */
     var adsConfigJson: String by stringPref("")
     var adsConfigFetchedAtEpochMs: Long by longPref(0L)
+
+    /** Cached JSON from GET /v1/feature-flags/{appId}. */
+    var featureFlagsJson: String by stringPref("")
+    var featureFlagsFetchedAtDate: String by stringPref("")
 }

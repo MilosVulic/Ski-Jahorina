@@ -11,4 +11,7 @@ interface ResortApiService {
 
     @GET("v1/ads-config/{appId}")
     suspend fun getAdsConfig(@Path("appId") appId: String): Response<com.neoapps.skijahorina.common.ads.AdsConfigResponse>
+
+    @GET("v1/feature-flags/{appId}")
+    suspend fun getFeatureFlags(@Path("appId") appId: String): Response<com.neoapps.skijahorina.common.features.FeatureFlagsResponse>
 }

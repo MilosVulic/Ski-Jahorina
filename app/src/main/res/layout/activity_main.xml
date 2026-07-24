@@ -5,8 +5,8 @@
     android:id="@+id/drawer_layout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/alpineNavy"
     android:fitsSystemWindows="true"
-    android:orientation="vertical"
     tools:context=".main.MainActivity">
 
     <androidx.coordinatorlayout.widget.CoordinatorLayout
@@ -32,7 +32,7 @@
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/alpineNavy"
+        android:background="@android:color/transparent"
         android:theme="@style/ThemeOverlay.AppCompat.Dark"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -43,19 +43,15 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
-            app:queryHint="@string/search_lift_hint"
             android:clickable="true"
             android:focusable="true"
-            app:queryBackground="@android:color/transparent"
-            app:searchIcon="@drawable/ic_search"
-            app:closeIcon="@drawable/custom_clear_icon"
-            app:searchHintIcon="@drawable/ic_search"
-            app:iconifiedByDefault="false"
             android:visibility="gone"
-            app:layout_constraintBottom_toBottomOf="@+id/frameLayoutTop"
-            app:layout_constraintEnd_toEndOf="@+id/frameLayoutTop"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="@+id/frameLayoutTop" />
+            app:closeIcon="@drawable/custom_clear_icon"
+            app:iconifiedByDefault="false"
+            app:queryBackground="@android:color/transparent"
+            app:queryHint="@string/search_lift_hint"
+            app:searchHintIcon="@drawable/ic_search"
+            app:searchIcon="@drawable/ic_search" />
 
         <TextView
             android:id="@+id/title1"
@@ -67,4 +63,5 @@
             android:textStyle="bold" />
 
     </androidx.appcompat.widget.Toolbar>
+
 </androidx.constraintlayout.widget.ConstraintLayout>

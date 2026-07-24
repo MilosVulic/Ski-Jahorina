@@ -111,6 +111,11 @@
     <string name="lift_status_open">Открыт</string>
     <string name="lift_status_closed">Закрыт</string>
     <string name="lift_status_on_hold">Ожидание</string>
+    <string name="ski_lift_t_bar">Буксировочный подъёмник</string>
+    <string name="ski_lift_4_seat">4-местный кресельный</string>
+    <string name="ski_lift_6_seat">6-местный кресельный</string>
+    <string name="ski_lift_2_seat">2-местный кресельный</string>
+    <string name="ski_lift_gondola">Гондола</string>
     <string name="last_updated">Обновлено %1$s</string>
     <string name="hub_lifts_open">%1$d/%2$d открыто</string>
     <string name="hub_temp_placeholder">—</string>
@@ -126,6 +131,7 @@
     <string name="resort_status_partial">Частично</string>
     <string name="resort_status_closed">Закрыто</string>
     <string name="resort_status_unknown">Неизвестно</string>
+    <string name="resort_status_no_data">Нет данных</string>
     <string name="resort_data_unavailable">Пока нет данных</string>
     <string name="hub_quick_weather">Погода</string>
     <string name="hub_quick_webcams">Камеры</string>

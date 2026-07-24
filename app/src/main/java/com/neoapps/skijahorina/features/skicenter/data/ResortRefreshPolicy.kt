@@ -1,5 +1,6 @@
 package com.neoapps.skijahorina.features.skicenter.data
 
+import com.neoapps.skijahorina.common.CacheTimestampFormatter
 import com.neoapps.skijahorina.common.PreferenceProvider
 import com.neoapps.skijahorina.common.Utils
 import java.time.LocalDate
@@ -34,9 +35,16 @@ object ResortRefreshPolicy {
     }
 
     private fun isOlderThanMinutes(lastFetchIso: String, minutes: Int): Boolean {
+        if (lastFetchIso.isBlank()) return true
+        val lastFetch = CacheTimestampFormatter.parse(lastFetchIso)
+            ?.atZone(zoneId)
+            ?.toLocalDateTime()
+            ?: runCatching { LocalDateTime.parse(lastFetchIso) }.getOrNull()
+            ?: return true
+
         return Utils.isTimeDifferenceGreaterThanProvidedMinutes(
-            LocalDateTime.parse(lastFetchIso),
-            LocalDateTime.now(),
+            lastFetch,
+            LocalDateTime.now(zoneId),
             minutes
         )
     }

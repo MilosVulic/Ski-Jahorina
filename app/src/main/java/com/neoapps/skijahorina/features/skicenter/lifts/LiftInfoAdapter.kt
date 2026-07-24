@@ -24,7 +24,7 @@ class LiftInfoAdapter : ListAdapter<LiftInfo, LiftInfoAdapter.ViewHolder>(DIFF) 
     private var statusFilter: LiftStatus? = null
 
     fun submitSource(list: List<LiftInfo>) {
-        sourceList = list.sortedByStatusThenName()
+        sourceList = LiftDataNormalizer.normalize(list).sortedByStatusThenName()
         applyFilters()
     }
 
@@ -60,17 +60,14 @@ class LiftInfoAdapter : ListAdapter<LiftInfo, LiftInfoAdapter.ViewHolder>(DIFF) 
         val status = liftInfo.liftStatus()
 
         holder.textViewCardTitle.text = liftInfo.name
-        holder.textViewType.text = liftInfo.type
-        holder.textViewWorkingHours.text = liftInfo.openingHours
-        holder.textViewWorkingHours.visibility =
-            if (status == LiftStatus.OPEN && liftInfo.openingHours.isNotBlank()) {
-                View.VISIBLE
-            } else {
-                View.GONE
-            }
+        val formattedHours = LiftDataNormalizer.displayHours(liftInfo)
+        holder.textViewType.text = formattedHours
+        holder.textViewType.visibility =
+            if (formattedHours.isNotBlank()) View.VISIBLE else View.GONE
+        holder.textViewWorkingHours.visibility = View.GONE
 
         ListStatusBinder.bind(holder.statusLabel, status)
-        LiftIconBinder.bind(liftInfo.type, holder.liftIconContainer, holder.imageViewIcon)
+        LiftIconBinder.bind(liftInfo.type, liftInfo.name, holder.liftIconContainer, holder.imageViewIcon)
     }
 
     class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {

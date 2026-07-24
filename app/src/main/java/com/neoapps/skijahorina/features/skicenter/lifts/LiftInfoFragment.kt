@@ -9,7 +9,6 @@ import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
 import androidx.appcompat.widget.SearchView
-import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -18,6 +17,7 @@ import com.neoapps.skijahorina.R
 import com.neoapps.skijahorina.common.AppAnalytics
 import com.neoapps.skijahorina.common.CacheTimestampFormatter
 import com.neoapps.skijahorina.common.FetchEmptyState
+import com.neoapps.skijahorina.common.InputMethodManagerLeakFix
 import com.neoapps.skijahorina.common.LiftStatus
 import com.neoapps.skijahorina.common.PreferenceProvider
 import com.neoapps.skijahorina.common.openCount
@@ -25,6 +25,8 @@ import com.neoapps.skijahorina.databinding.FragmentLiftInfoBinding
 import com.neoapps.skijahorina.databinding.LayoutUnableToFetchDataBinding
 import com.neoapps.skijahorina.features.skicenter.JahorinaDataFetcher
 import com.neoapps.skijahorina.main.MainActivity
+import com.neoapps.skijahorina.main.setToolbarBackContentDescription
+import com.neoapps.skijahorina.main.toolbarSearchView
 import kotlinx.coroutines.launch
 
 class LiftInfoFragment : Fragment() {
@@ -42,35 +44,38 @@ class LiftInfoFragment : Fragment() {
     ): View {
         bindingProp = FragmentLiftInfoBinding.inflate(inflater, container, false)
         bindingPropEmptyState = bindingProp?.includeUnableToFetchData
-        setUpFragmentName()
-        AppAnalytics.logFeatureOpened(AppAnalytics.Feature.LIFTS)
         binding.liftRecyclerView.layoutManager = LinearLayoutManager(context)
 
         setupFilterChips()
-        setupSearch()
 
         listAdapter = LiftInfoAdapter().also { adapter ->
             binding.liftRecyclerView.adapter = adapter
         }
 
-        loadLifts()
-
         return binding.root
     }
 
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        AppAnalytics.logFeatureOpened(AppAnalytics.Feature.LIFTS)
+        setupSearch()
+        loadLifts()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        (activity as? MainActivity)?.setToolbarBackContentDescription(getString(R.string.cd_navigate_back))
+    }
+
     private fun setupSearch() {
-        val searchView = activity?.findViewById<Toolbar>(R.id.toolbar)?.findViewById<SearchView>(R.id.searchView2)
-            ?: return
+        val searchView = (activity as? MainActivity)?.toolbarSearchView() ?: return
         searchView.visibility = View.VISIBLE
 
         val searchTextView = searchView.findViewById<TextView>(androidx.appcompat.R.id.search_src_text)
-        searchTextView.setTextColor(ContextCompat.getColor(requireContext(), R.color.colorWhite))
-        val searchPlate = searchView.findViewById<View>(androidx.appcompat.R.id.search_plate)
-        val queryHintTextView = searchPlate.findViewById<TextView>(androidx.appcompat.R.id.search_src_text)
-        queryHintTextView.setTextCursorDrawable(R.drawable.white_cursor)
-        queryHintTextView.setHintTextColor(
-            ContextCompat.getColor(requireContext(), R.color.colorWhite)
-        )
+        searchTextView?.setTextColor(ContextCompat.getColor(requireContext(), R.color.colorWhite))
+        searchTextView?.setHintTextColor(ContextCompat.getColor(requireContext(), R.color.colorWhite))
+        searchTextView?.setTextCursorDrawable(R.drawable.white_cursor)
+
         searchView.queryHint = getString(R.string.search_lift_hint)
 
         searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
@@ -97,7 +102,9 @@ class LiftInfoFragment : Fragment() {
 
     private fun loadLifts() {
         viewLifecycleOwner.lifecycleScope.launch {
-            val liftsList = JahorinaDataFetcher.refreshLifts()
+            val liftsList = runCatching {
+                JahorinaDataFetcher.refreshLifts(force = true)
+            }.getOrDefault(emptyList())
             bindLifts(liftsList)
         }
     }
@@ -151,36 +158,24 @@ class LiftInfoFragment : Fragment() {
     }
 
     override fun onDestroyView() {
-        super.onDestroyView()
-        binding.liftRecyclerView.adapter = null
-        binding.liftRecyclerView.layoutManager = null
-        listAdapter = null
-        val searchView = activity?.findViewById<Toolbar>(R.id.toolbar)?.findViewById<SearchView>(R.id.searchView2)
+        val hostActivity = (activity as? MainActivity)?.takeIf { !it.isFinishing }
+        hostActivity?.let { InputMethodManagerLeakFix.clearForActivity(it) }
+        val searchView = hostActivity?.toolbarSearchView()
+        searchView?.clearFocus()
         searchView?.setQuery("", false)
         searchView?.setOnQueryTextListener(null)
+        searchView?.visibility = View.GONE
+        bindingProp?.liftRecyclerView?.adapter = null
+        bindingProp?.liftRecyclerView?.layoutManager = null
+        listAdapter = null
         bindingProp = null
         bindingPropEmptyState = null
+        super.onDestroyView()
     }
 
     override fun onStop() {
         super.onStop()
         hideKeyboard()
-        val searchView = activity?.findViewById<Toolbar>(R.id.toolbar)?.findViewById<SearchView>(R.id.searchView2)
-        searchView?.visibility = View.GONE
-    }
-
-    private fun setUpFragmentName() {
-        (activity as MainActivity).supportActionBar?.title = ""
-        val title1TextView = (activity as MainActivity).findViewById<TextView>(R.id.title1)
-        val toolbar = (activity as MainActivity).findViewById<Toolbar>(R.id.toolbar)
-
-        if (title1TextView != null) {
-            title1TextView.visibility = View.GONE
-        }
-
-        if (toolbar != null) {
-            toolbar.navigationContentDescription = getString(R.string.cd_navigate_back)
-        }
     }
 
     private fun Context.hideKeyboard(view: View) {

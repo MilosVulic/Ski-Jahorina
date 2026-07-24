@@ -1,37 +1,46 @@
 plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
     id 'androidx.navigation.safeargs.kotlin'
     id 'com.google.gms.google-services'
     id 'com.google.firebase.crashlytics'
     id("kotlin-parcelize")
 }
 
-def resortApiKey = ""
-def openWeatherApiKey = ""
+def escapeBuildConfigString = { String value ->
+    return value.replace("\\", "\\\\").replace("\"", "\\\"")
+}
+
+def localProperties = new Properties()
 def localPropertiesFile = rootProject.file("local.properties")
 if (localPropertiesFile.exists()) {
-    def localProperties = new Properties()
     localPropertiesFile.withInputStream { localProperties.load(it) }
-    resortApiKey = localProperties.getProperty("RESORT_API_KEY", "")
-    openWeatherApiKey = localProperties.getProperty("OPENWEATHER_API_KEY", "")
 }
+
+// Prefer local.properties, fall back to env (CI / Play upload machines).
+def resortApiKey = (localProperties.getProperty("RESORT_API_KEY")
+        ?: System.getenv("RESORT_API_KEY")
+        ?: "").trim()
+def openWeatherApiKey = (localProperties.getProperty("OPENWEATHER_API_KEY")
+        ?: System.getenv("OPENWEATHER_API_KEY")
+        ?: "").trim()
 
 android {
     namespace 'com.neoapps.skijahorina'
-    compileSdk 35
+    compileSdk 36
 
     defaultConfig {
         applicationId "com.neoapps.skijahorina"
         minSdk 30
-        targetSdk 35
-        versionCode 15
-        versionName "1.1.1"
+        targetSdk 36
+        versionCode 31
+        versionName "1.2.7"
 
         buildConfigField "boolean", "RESORT_API_ENABLED", "true"
         buildConfigField "String", "RESORT_API_BASE_URL", '""'
-        buildConfigField "String", "RESORT_API_KEY", "\"${resortApiKey}\""
-        buildConfigField "String", "OPENWEATHER_API_KEY", "\"${openWeatherApiKey}\""
+        buildConfigField "String", "RESORT_API_KEY", '"' + escapeBuildConfigString(resortApiKey) + '"'
+        buildConfigField "String", "OPENWEATHER_API_KEY", '"' + escapeBuildConfigString(openWeatherApiKey) + '"'
 
         resValue "string", "app_version_name", versionName
 
@@ -44,12 +53,17 @@ android {
     buildTypes {
         debug {
             buildConfigField "String", "RESORT_API_BASE_URL", '"https://ski-serbia-api-production.up.railway.app/"'
+            // Keep x86_64 so emulators can run debug builds.
         }
         release {
             buildConfigField "String", "RESORT_API_BASE_URL", '"https://ski-serbia-api-production.up.railway.app/"'
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // Device ABIs only for Play release bundles.
+            ndk {
+                abiFilters 'armeabi-v7a', 'arm64-v8a'
+            }
         }
     }
     compileOptions {
@@ -64,10 +78,11 @@ android {
         viewBinding true
         buildConfig true
     }
-    composeOptions {
-        kotlinCompilerExtensionVersion '1.5.14'
-    }
-    packagingOptions {
+    // AGP 8.5.1+ zip-aligns uncompressed .so to 16 KB for Play / Android 15+.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = false
+        }
         resources {
             excludes += '/META-INF/{AL2.0,LGPL2.1}'
         }
@@ -80,6 +95,27 @@ android {
     }
 }
 
+// Block shipping a Play AAB with empty weather keys (root cause of "warming up" on Play installs).
+gradle.taskGraph.whenReady { graph ->
+    def releasing = graph.allTasks.any { task ->
+        def n = task.name.toLowerCase()
+        return n.contains("assemblerelease") ||
+                n.contains("bundlerelease") ||
+                n.contains("installrelease") ||
+                n.contains("packagereleasebundle") ||
+                n.contains("signreleasebundle")
+    }
+    if (!releasing) return
+    if (resortApiKey.isEmpty()) {
+        throw new GradleException(
+                "RESORT_API_KEY is missing. Add it to local.properties (or set env RESORT_API_KEY) before building release/Play AAB. Without it weather fails on Play Store installs.")
+    }
+    if (openWeatherApiKey.isEmpty()) {
+        throw new GradleException(
+                "OPENWEATHER_API_KEY is missing. Add it to local.properties (or set env OPENWEATHER_API_KEY) before building release/Play AAB. Without it weather fallback fails on Play Store installs.")
+    }
+}
+
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
 
@@ -89,7 +125,7 @@ dependencies {
 
     // Kotlin
     implementation 'androidx.core:core-ktx:1.15.0'
-    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.9.25')
+    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.9.24')
 
     // Preferences
     implementation "androidx.preference:preference-ktx:1.2.1"
@@ -163,8 +199,9 @@ dependencies {
     implementation 'androidx.media3:media3-ui:1.4.1'
     implementation 'androidx.media3:media3-exoplayer-hls:1.4.1'
 
-    // LeakCanary
-    debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.7'
+    // LeakCanary 2.7 crashes on Android 12+ (ForegroundServiceStartNotAllowedException) during theme recreate.
+    debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.14'
+    debugImplementation 'androidx.work:work-runtime-ktx:2.9.1'
 
     // Play Core
     implementation("com.google.android.play:app-update:2.1.0")
@@ -176,11 +213,19 @@ dependencies {
     implementation("com.google.android.play:asset-delivery:2.2.2")
     implementation("com.google.android.play:asset-delivery-ktx:2.2.2")
 
-    // Facebook
-    implementation 'com.facebook.android:facebook-android-sdk:latest.release'
+    // Facebook — pin below 18.x so we stay on Kotlin 1.9 metadata
+    implementation 'com.facebook.android:facebook-android-sdk:17.0.2'
 
     // Firebase
     implementation 'com.google.firebase:firebase-firestore-ktx:25.1.1'
     implementation("com.google.firebase:firebase-storage-ktx:21.0.1")
 
+}
+
+configurations.configureEach {
+    resolutionStrategy {
+        force 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24'
+        force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.24'
+        force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.24'
+    }
 }

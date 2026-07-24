@@ -15,6 +15,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.media3.ui.PlayerView
 import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
+import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.neoapps.skijahorina.R
 import com.neoapps.skijahorina.common.AppAnalytics
 import com.neoapps.skijahorina.common.FetchEmptyKind
@@ -82,6 +83,8 @@ class CameraFragment : Fragment() {
             playButton.visibility = View.VISIBLE
             Glide.with(thumbnail)
                 .load(camera.url)
+                .skipMemoryCache(true)
+                .diskCacheStrategy(DiskCacheStrategy.NONE)
                 .centerCrop()
                 .into(thumbnail)
 
@@ -101,6 +104,8 @@ class CameraFragment : Fragment() {
             playerView.visibility = View.GONE
             Glide.with(thumbnail)
                 .load(camera.url)
+                .skipMemoryCache(true)
+                .diskCacheStrategy(DiskCacheStrategy.NONE)
                 .centerCrop()
                 .into(thumbnail)
             videoContainer.setOnClickListener { openFullScreen() }
@@ -131,8 +136,9 @@ class CameraFragment : Fragment() {
     }
 
     private fun setUpFragmentName() {
-        (activity as MainActivity).supportActionBar?.title = ""
-        val title1TextView = (activity as MainActivity).findViewById<TextView>(R.id.title1)
+        val mainActivity = activity as? MainActivity ?: return
+        mainActivity.supportActionBar?.title = ""
+        val title1TextView = mainActivity.findViewById<TextView>(R.id.title1)
 
         if (title1TextView != null) {
             title1TextView.visibility = View.VISIBLE

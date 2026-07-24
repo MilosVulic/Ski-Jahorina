@@ -10,6 +10,13 @@ object ResortBackendConfig {
     val isEnabled: Boolean
         get() = BuildConfig.RESORT_API_ENABLED && BuildConfig.RESORT_API_BASE_URL.isNotBlank()
 
+    val hasApiKey: Boolean
+        get() = apiKey.isNotEmpty()
+
+    /** True only when URL + key are present; empty key must not hit Railway (401). */
+    val isConfigured: Boolean
+        get() = isEnabled && hasApiKey
+
     val baseUrl: String
         get() {
             val url = BuildConfig.RESORT_API_BASE_URL.trim()
@@ -18,4 +25,8 @@ object ResortBackendConfig {
 
     val apiKey: String
         get() = BuildConfig.RESORT_API_KEY.trim()
+
+    /** OpenWeather fallback is usable when its key was baked into the build. */
+    val hasOpenWeatherKey: Boolean
+        get() = BuildConfig.OPENWEATHER_API_KEY.trim().isNotEmpty()
 }

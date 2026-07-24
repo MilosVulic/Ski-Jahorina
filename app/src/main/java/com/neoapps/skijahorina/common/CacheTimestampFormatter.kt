@@ -43,10 +43,24 @@ object CacheTimestampFormatter {
         }
     }
 
-    /** Prefer API timestamp when present; otherwise local fetch time. */
+    /** Prefer the freshest timestamp so a just-finished refresh doesn't show a stale API scrape time. */
     fun bestTimestamp(apiUpdatedAt: String?, localFetchTime: String?): String? {
-        val api = formatForDisplay(apiUpdatedAt)
-        if (api != null) return api
-        return formatForDisplay(localFetchTime)
+        val apiInstant = parse(apiUpdatedAt)
+        val localInstant = parse(localFetchTime)
+        val chosen = when {
+            apiInstant != null && localInstant != null ->
+                if (localInstant.isAfter(apiInstant)) localInstant else apiInstant
+            localInstant != null -> localInstant
+            apiInstant != null -> apiInstant
+            else -> return null
+        }
+        val zone = ZoneId.systemDefault()
+        val local = chosen.atZone(zone).toLocalDateTime()
+        val today = LocalDateTime.now(zone).toLocalDate()
+        return if (local.toLocalDate() == today) {
+            local.format(displayFormatter)
+        } else {
+            local.format(displayWithDateFormatter)
+        }
     }
 }

@@ -110,6 +110,11 @@
     <string name="lift_status_open">Offen</string>
     <string name="lift_status_closed">Geschlossen</string>
     <string name="lift_status_on_hold">Wartend</string>
+    <string name="ski_lift_t_bar">Schlepplift</string>
+    <string name="ski_lift_4_seat">4er-Sessellift</string>
+    <string name="ski_lift_6_seat">6er-Sessellift</string>
+    <string name="ski_lift_2_seat">2er-Sessellift</string>
+    <string name="ski_lift_gondola">Gondel</string>
     <string name="last_updated">Aktualisiert %1$s</string>
     <string name="hub_lifts_open">%1$d/%2$d offen</string>
     <string name="hub_temp_placeholder">—</string>
@@ -125,6 +130,7 @@
     <string name="resort_status_partial">Teilweise</string>
     <string name="resort_status_closed">Geschlossen</string>
     <string name="resort_status_unknown">Unbekannt</string>
+    <string name="resort_status_no_data">Keine Daten</string>
     <string name="resort_data_unavailable">Noch keine Daten</string>
     <string name="hub_quick_weather">Wetter</string>
     <string name="hub_quick_webcams">Webcams</string>

@@ -3,6 +3,7 @@ package com.neoapps.skijahorina.features.skicenter.data.api
 import android.util.Log
 import com.neoapps.skijahorina.BuildConfig
 import com.neoapps.skijahorina.common.AppAnalytics
+import com.neoapps.skijahorina.common.HttpClients
 import com.neoapps.skijahorina.features.skicenter.JahorinaWeatherData
 import com.neoapps.skijahorina.features.skicenter.applyLiftsToCache
 import com.neoapps.skijahorina.features.skicenter.applyWeatherToCache
@@ -10,47 +11,42 @@ import com.neoapps.skijahorina.features.skicenter.data.ResortRefreshPolicy
 import com.neoapps.skijahorina.features.skicenter.lifts.LiftInfo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
-import java.util.concurrent.TimeUnit
 
 object ResortBackendFetcher {
 
     private const val TAG = "JahorinaApi"
 
     private val api: ResortApiService by lazy {
-        val clientBuilder = OkHttpClient.Builder()
-            .connectTimeout(30, TimeUnit.SECONDS)
-            .readTimeout(30, TimeUnit.SECONDS)
-
-        if (BuildConfig.DEBUG) {
-            clientBuilder.addInterceptor(
-                HttpLoggingInterceptor { message -> Log.d(TAG, message) }
-                    .setLevel(HttpLoggingInterceptor.Level.BASIC)
-            )
-        }
-
-        if (ResortBackendConfig.apiKey.isNotEmpty()) {
-            clientBuilder.addInterceptor { chain ->
-                val request = chain.request().newBuilder()
-                    .header(ResortBackendConfig.API_KEY_HEADER, ResortBackendConfig.apiKey)
-                    .build()
-                chain.proceed(request)
+        val clientBuilder = HttpClients.apiClient {
+            if (BuildConfig.DEBUG) {
+                addInterceptor(
+                    HttpLoggingInterceptor { message -> Log.d(TAG, message) }
+                        .setLevel(HttpLoggingInterceptor.Level.BASIC)
+                )
+            }
+            if (ResortBackendConfig.apiKey.isNotEmpty()) {
+                addInterceptor { chain ->
+                    val request = chain.request().newBuilder()
+                        .header(ResortBackendConfig.API_KEY_HEADER, ResortBackendConfig.apiKey)
+                        .build()
+                    chain.proceed(request)
+                }
             }
         }
 
         Retrofit.Builder()
             .baseUrl(ResortBackendConfig.baseUrl)
-            .client(clientBuilder.build())
+            .client(clientBuilder)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
             .create(ResortApiService::class.java)
     }
 
-    suspend fun refreshAll(): Boolean = withContext(Dispatchers.IO) {
-        if (!ResortRefreshPolicy.isAnyStale()) {
+    suspend fun refreshAll(force: Boolean = false): Boolean = withContext(Dispatchers.IO) {
+        if (!force && !ResortRefreshPolicy.isAnyStale()) {
             return@withContext true
         }
         try {
@@ -75,19 +71,25 @@ object ResortBackendFetcher {
         }
     }
 
-    suspend fun refreshWeather(): JahorinaWeatherData? = withContext(Dispatchers.IO) {
-        if (!ResortRefreshPolicy.isWeatherStale()) {
+    suspend fun refreshWeather(force: Boolean = false): JahorinaWeatherData? = withContext(Dispatchers.IO) {
+        val cached = JahorinaWeatherData.fromCache()
+        if (!force && !ResortRefreshPolicy.isWeatherStale() && cached.hasData) {
+            return@withContext cached
+        }
+        if (!ResortBackendConfig.isConfigured) {
+            return@withContext if (cached.hasData) cached else null
+        }
+        if (refreshAll(force = force)) {
             return@withContext JahorinaWeatherData.fromCache()
         }
-        if (!refreshAll()) return@withContext null
-        JahorinaWeatherData.fromCache()
+        if (cached.hasData) cached else null
     }
 
-    suspend fun refreshLifts(): List<LiftInfo>? = withContext(Dispatchers.IO) {
-        if (!ResortRefreshPolicy.isLiftsStale()) {
+    suspend fun refreshLifts(force: Boolean = false): List<LiftInfo>? = withContext(Dispatchers.IO) {
+        if (!force && !ResortRefreshPolicy.isLiftsStale()) {
             return@withContext com.neoapps.skijahorina.features.skicenter.weather.parseCachedLifts()
         }
-        if (!refreshAll()) return@withContext null
+        if (!refreshAll(force = force)) return@withContext null
         com.neoapps.skijahorina.features.skicenter.weather.parseCachedLifts()
     }
 

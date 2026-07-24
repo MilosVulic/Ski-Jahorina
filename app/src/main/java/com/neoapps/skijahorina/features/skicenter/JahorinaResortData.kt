@@ -3,6 +3,7 @@ package com.neoapps.skijahorina.features.skicenter
 import com.neoapps.skijahorina.common.PreferenceProvider
 import com.neoapps.skijahorina.common.SnowDepthFormatter
 import com.neoapps.skijahorina.features.skicenter.lifts.LiftInfo
+import com.neoapps.skijahorina.features.skicenter.lifts.LiftDataNormalizer
 import com.neoapps.skijahorina.features.skicenter.weather.ForecastDay
 import com.neoapps.skijahorina.features.skicenter.weather.parseForecastDays
 import java.time.LocalDateTime
@@ -48,7 +49,8 @@ fun applyWeatherToCache(data: JahorinaWeatherData, forecastPipe: String) {
 }
 
 fun applyLiftsToCache(lifts: List<LiftInfo>) {
-    PreferenceProvider.liftsJahorina = lifts.joinToString("|") {
+    val normalized = LiftDataNormalizer.normalize(lifts)
+    PreferenceProvider.liftsJahorina = normalized.joinToString("|") {
         "${it.name},${it.type},${it.inFunction},${it.openingHours}"
     }
     PreferenceProvider.lastLiftInfoJahorinaFetchTime = LocalDateTime.now().toString()

@@ -8,12 +8,16 @@ import android.widget.TextView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.UpdateAvailability
 import com.neoapps.skijahorina.R
+import com.neoapps.skijahorina.common.ads.AdsConfigFetcher
+import com.neoapps.skijahorina.common.features.FeatureFlagsFetcher
 import com.neoapps.skijahorina.databinding.FragmentHomeBinding
+import kotlinx.coroutines.launch
 
 class HomeFragment : Fragment() {
 
@@ -48,6 +52,14 @@ class HomeFragment : Fragment() {
             checkForAppUpdateAndNavigate()
         }
         return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        viewLifecycleOwner.lifecycleScope.launch {
+            AdsConfigFetcher.refreshIfNeeded()
+            FeatureFlagsFetcher.refreshIfNeeded()
+        }
     }
 
     private fun hideTitle() {

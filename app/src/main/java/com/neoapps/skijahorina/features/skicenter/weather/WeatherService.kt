@@ -12,7 +12,7 @@ interface WeatherService {
         @Query("lon") lon: Double,
         @Query("units") units: String,
         @Query("appid") apiKey: String
-    ): Call<WeatherDataForecast>
+    ): Call<WeatherData>
 
     @GET("data/2.5/forecast")
     fun getForecastByCoordinates(

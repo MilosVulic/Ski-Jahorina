@@ -9,6 +9,7 @@ import com.neoapps.skijahorina.features.skicenter.applyWeatherToCache
 import com.neoapps.skijahorina.features.skicenter.data.ResortRefreshPolicy
 import com.neoapps.skijahorina.features.skicenter.lifts.LiftInfo
 import com.neoapps.skijahorina.features.skicenter.weather.ForecastDay
+import com.neoapps.skijahorina.features.skicenter.weather.WeatherDataForecast
 import com.neoapps.skijahorina.features.skicenter.weather.encodeForecastDays
 import com.neoapps.skijahorina.features.skicenter.weather.parseCachedLifts
 import kotlinx.coroutines.Dispatchers
@@ -38,8 +39,8 @@ object LegacyJahorinaDataFetcher {
         weatherJob.await()
     }
 
-    suspend fun refreshLifts(): List<LiftInfo> = withContext(Dispatchers.IO) {
-        if (!ResortRefreshPolicy.isLiftsStale()) {
+    suspend fun refreshLifts(force: Boolean = false): List<LiftInfo> = withContext(Dispatchers.IO) {
+        if (!force && !ResortRefreshPolicy.isLiftsStale()) {
             return@withContext parseCachedLifts()
         }
         try {
@@ -53,9 +54,9 @@ object LegacyJahorinaDataFetcher {
         }
     }
 
-    suspend fun refreshWeather(): JahorinaWeatherData = withContext(Dispatchers.IO) {
+    suspend fun refreshWeather(force: Boolean = false): JahorinaWeatherData = withContext(Dispatchers.IO) {
         val cached = JahorinaWeatherData.fromCache()
-        if (!ResortRefreshPolicy.isWeatherStale() && cached.hasData) {
+        if (!force && !ResortRefreshPolicy.isWeatherStale() && cached.hasData) {
             return@withContext cached
         }
 
@@ -74,32 +75,36 @@ object LegacyJahorinaDataFetcher {
                 .getForecastByCoordinates(LATITUDE, LONGITUDE, "metric", apiKey)
                 .execute()
 
-            if (!currentResponse.isSuccessful || !forecastResponse.isSuccessful) {
-                val code = if (!currentResponse.isSuccessful) currentResponse.code() else forecastResponse.code()
+            val weatherData = currentResponse.body()
+            if (!currentResponse.isSuccessful || weatherData?.main == null) {
+                val code = currentResponse.code().takeIf { it > 0 } ?: -1
                 AppAnalytics.logDataFetchFailed("weather_openweather", code)
                 AppAnalytics.recordFailure(
-                    "OpenWeather HTTP $code",
+                    "OpenWeather current HTTP $code",
                     mapOf("source" to "weather_openweather", "resort" to "jahorina")
                 )
                 return@withContext cached
             }
 
-            val weatherData = currentResponse.body()
             val forecastBody = forecastResponse.body()
-            if (weatherData == null || forecastBody == null) {
-                AppAnalytics.logDataFetchFailed("weather_openweather_empty")
-                return@withContext cached
+            if (!forecastResponse.isSuccessful || forecastBody == null || forecastBody.list.isEmpty()) {
+                val code = forecastResponse.code().takeIf { it > 0 } ?: -1
+                AppAnalytics.logDataFetchFailed("weather_openweather_forecast", code)
             }
 
-            val temperature = weatherData.main.temp.roundToInt().toString() + "°"
-            val wind = weatherData.wind.speed.roundToInt().toString() + " m/s"
-            val snowCm = weatherData.snow?.`1h`?.roundToInt() ?: 0
+            val temperature = weatherData.main!!.temp.roundToInt().toString() + "°"
+            val wind = (weatherData.wind?.speed ?: 0.0).roundToInt().toString() + " m/s"
+            val snowCm = (weatherData.snow?.oneHour ?: weatherData.snow?.threeHour ?: 0.0).roundToInt()
             val snow = "$snowCm cm"
             val weatherImage = weatherData.weather.firstOrNull()?.let { weather ->
                 "owm:${weather.id}:${weather.icon}"
             }.orEmpty()
 
-            val forecastDays = buildForecastDays(forecastBody.list)
+            val forecastDays = if (forecastBody != null && forecastBody.list.isNotEmpty()) {
+                buildForecastDays(forecastBody.list)
+            } else {
+                emptyList()
+            }
             val forecastPipe = encodeForecastDays(forecastDays)
             val result = JahorinaWeatherData(
                 temperature = temperature,
@@ -119,33 +124,28 @@ object LegacyJahorinaDataFetcher {
 
     private fun parseLiftData(): List<LiftInfo> {
         val doc = Jsoup.connect(PEAKVISOR_URL).get()
-        return doc.select("div.lift").map { lift ->
-            val statusIconUrl = lift.select(
-                "div.lift-details-info:has(div.lift-details-info__header:contains(Status)) div.lift-details-info__content"
-            ).text()
-            val liftType = lift.select("div.lift-type use").attr("xlink:href").split("#").last()
-            val liftName = lift.select("div.lift-name span").text()
-            val liftWorkingHours = lift.select("div.lift-opening-hours span").text()
-            LiftInfo(liftName, liftType, statusIconUrl, liftWorkingHours)
-        }
+        return PeakVisorLiftParser.parse(doc.html())
     }
 
     private fun buildForecastDays(
-        forecastEntries: List<com.neoapps.skijahorina.features.skicenter.weather.WeatherDataForecast>
+        forecastEntries: List<WeatherDataForecast>
     ): List<ForecastDay> {
         val dateFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy.")
         val dayFormatter = DateTimeFormatter.ofPattern("EEE")
 
-        val groupedByDate = forecastEntries.groupBy { data ->
+        val usable = forecastEntries.filter { it.main != null && it.weather.isNotEmpty() }
+        if (usable.isEmpty()) return emptyList()
+
+        val groupedByDate = usable.groupBy { data ->
             Instant.ofEpochSecond(data.dt)
                 .atZone(ZoneId.of("UTC"))
                 .format(dateFormatter)
         }
 
         val days = groupedByDate.map { (dateLabel, entries) ->
-            val minTemp = entries.minOf { it.main.temp_min }.roundToInt().toString() + "°"
-            val maxTemp = entries.maxOf { it.main.temp_max }.roundToInt().toString() + "°"
-            val maxWindSpeed = entries.maxOf { it.wind.speed }.roundToInt().toString() + "m/s"
+            val minTemp = entries.minOf { it.main!!.tempMin }.roundToInt().toString() + "°"
+            val maxTemp = entries.maxOf { it.main!!.tempMax }.roundToInt().toString() + "°"
+            val maxWindSpeed = entries.maxOf { it.wind?.speed ?: 0.0 }.roundToInt().toString() + "m/s"
             val representative = entries.first().weather.first()
             val instant = Instant.ofEpochSecond(entries.first().dt)
             val dayName = dayFormatter.format(instant.atZone(ZoneId.of("UTC")))

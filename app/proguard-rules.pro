@@ -28,21 +28,44 @@
 -dontwarn com.google.firebase.**
 -dontwarn com.google.android.gms.**
 
-# Retrofit
+# Retrofit (incl. Kotlin suspend / R8 full mode)
+-keep,allowobfuscation,allowshrinking interface retrofit2.Call
+-keep,allowobfuscation,allowshrinking class retrofit2.Response
+-keep,allowobfuscation,allowshrinking class kotlin.coroutines.Continuation
+-if interface * { @retrofit2.http.* <methods>; }
+-keep,allowobfuscation interface <1>
 -keepclassmembers,allowshrinking,allowobfuscation interface * {
     @retrofit2.http.* <methods>;
 }
+-keep class com.neoapps.skijahorina.features.skicenter.data.api.ResortApiService { *; }
+-keep class com.neoapps.skijahorina.features.skicenter.weather.WeatherService { *; }
 -dontwarn okhttp3.**
 -dontwarn okio.**
 -dontwarn retrofit2.**
 
-# Gson (Retrofit converter)
+# Gson (Retrofit converter) — keep models + constructors used by reflection
 -keep class com.google.gson.** { *; }
 -keep class com.neoapps.skijahorina.features.skicenter.data.api.** { *; }
+-keep class com.neoapps.skijahorina.features.skicenter.weather.** { *; }
+-keepclassmembers class com.neoapps.skijahorina.features.skicenter.weather.** {
+    <init>(...);
+    <fields>;
+}
+-keepclassmembers class com.neoapps.skijahorina.features.skicenter.data.api.** {
+    <init>(...);
+    <fields>;
+}
+-keep class com.neoapps.skijahorina.features.skicenter.JahorinaWeatherData { *; }
+-keep class com.neoapps.skijahorina.features.skicenter.lifts.LiftInfo { *; }
+-keep class com.neoapps.skijahorina.common.ads.** { *; }
+-keepclassmembers class * {
+    @com.google.gson.annotations.SerializedName <fields>;
+}
 -keep class * extends com.google.gson.TypeAdapter
 -keep class * implements com.google.gson.TypeAdapterFactory
 -keep class * implements com.google.gson.JsonSerializer
 -keep class * implements com.google.gson.JsonDeserializer
+-keep class * extends com.google.gson.reflect.TypeToken
 
 # Glide
 -keep public class * implements com.bumptech.glide.module.GlideModule

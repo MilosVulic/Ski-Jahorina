@@ -18,6 +18,7 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:minHeight="72dp"
         android:padding="14dp">
 
         <FrameLayout
@@ -30,58 +31,58 @@
 
             <ImageView
                 android:id="@+id/imageViewIcon"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:layout_gravity="center"
                 android:contentDescription="@null"
                 android:scaleType="fitCenter"
                 tools:src="@drawable/ic_gondola" />
         </FrameLayout>
 
-        <TextView
-            android:id="@+id/textViewRowTitle"
+        <LinearLayout
+            android:id="@+id/liftTextColumn"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="14dp"
             android:layout_marginEnd="8dp"
-            android:ellipsize="end"
-            android:maxLines="2"
-            android:textColor="@color/alpineTextPrimary"
-            android:textSize="16sp"
-            android:textStyle="bold"
+            android:gravity="center_vertical"
+            android:orientation="vertical"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/statusLabel"
             app:layout_constraintStart_toEndOf="@+id/liftIconContainer"
-            app:layout_constraintTop_toTopOf="parent"
-            tools:text="Poljice gondola" />
+            app:layout_constraintTop_toTopOf="parent">
 
-        <TextView
-            android:id="@+id/textViewRowType"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="14dp"
-            android:layout_marginTop="2dp"
-            android:layout_marginEnd="8dp"
-            android:textColor="@color/alpineTextSecondary"
-            android:textSize="13sp"
-            app:layout_constraintEnd_toStartOf="@+id/statusLabel"
-            app:layout_constraintStart_toEndOf="@+id/liftIconContainer"
-            app:layout_constraintTop_toBottomOf="@+id/textViewRowTitle"
-            tools:text="Gondola" />
+            <TextView
+                android:id="@+id/textViewRowTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textColor="@color/alpineTextPrimary"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                tools:text="Poljice gondola" />
+
+            <TextView
+                android:id="@+id/textViewRowType"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/alpineTextSecondary"
+                android:textSize="13sp"
+                android:visibility="gone"
+                tools:text="09:00 - 16:00"
+                tools:visibility="visible" />
+
+        </LinearLayout>
 
         <TextView
             android:id="@+id/textViewRowWorkingHours"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="14dp"
-            android:layout_marginTop="4dp"
-            android:layout_marginEnd="8dp"
-            android:textColor="@color/homeCardMetaColor"
-            android:textSize="12sp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@+id/statusLabel"
-            app:layout_constraintStart_toEndOf="@+id/liftIconContainer"
-            app:layout_constraintTop_toBottomOf="@+id/textViewRowType"
-            tools:text="09:00 - 16:00" />
+            android:layout_height="0dp"
+            android:visibility="gone"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
         <TextView
             android:id="@+id/statusLabel"

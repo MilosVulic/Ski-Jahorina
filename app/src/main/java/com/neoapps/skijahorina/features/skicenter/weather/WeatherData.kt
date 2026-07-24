@@ -1,68 +1,46 @@
 package com.neoapps.skijahorina.features.skicenter.weather
 
-data class WeatherData(
-    val coord: Coord,
-    val weather: List<Weather>,
-    val base: String,
-    val main: Main,
-    val visibility: Int,
-    val windWeather: WindWeather,
-    val rainWeather: RainWeather?,
-    val snowWeather: SnowWeather?,
-    val cloudsWeather: CloudsWeather,
-    val dt: Long,
-    val sysWeather: SysWeather,
-    val timezone: Int,
-    val id: Int,
-    val name: String,
-    val cod: Int
-)
+import com.google.gson.annotations.SerializedName
 
-data class Coord(
-    val lon: Double,
-    val lat: Double
+/** OpenWeather `/data/2.5/weather` current conditions. */
+data class WeatherData(
+    val weather: List<Weather> = emptyList(),
+    val main: Main? = null,
+    val wind: WindWeather? = null,
+    val rain: RainWeather? = null,
+    val snow: SnowWeather? = null,
+    val dt: Long = 0L,
+    val name: String? = null,
 )
 
 data class Weather(
-    val id: Int,
-    val main: String,
-    val description: String,
-    val icon: String
+    val id: Int = 0,
+    val main: String = "",
+    val description: String = "",
+    val icon: String = "",
 )
 
 data class Main(
-    val temp: Double,
-    val feels_like: Double,
-    val temp_min: Double,
-    val temp_max: Double,
-    val pressure: Int,
-    val humidity: Int,
-    val sea_level: Int,
-    val grnd_level: Int
+    val temp: Double = 0.0,
+    @SerializedName("feels_like") val feelsLike: Double = 0.0,
+    @SerializedName("temp_min") val tempMin: Double = 0.0,
+    @SerializedName("temp_max") val tempMax: Double = 0.0,
+    val pressure: Int = 0,
+    val humidity: Int = 0,
 )
 
 data class WindWeather(
-    val speed: Double,
-    val deg: Int,
-    val gust: Double
+    val speed: Double = 0.0,
+    val deg: Int = 0,
+    val gust: Double? = null,
 )
 
 data class RainWeather(
-    val `1h`: Double
+    @SerializedName("1h") val oneHour: Double? = null,
+    @SerializedName("3h") val threeHour: Double? = null,
 )
 
 data class SnowWeather(
-    val `1h`: Double
-)
-
-data class CloudsWeather(
-    val all: Int
-)
-
-data class SysWeather(
-    val type: Int,
-    val id: Int,
-    val country: String,
-    val sunrise: Long,
-    val sunset: Long
+    @SerializedName("1h") val oneHour: Double? = null,
+    @SerializedName("3h") val threeHour: Double? = null,
 )

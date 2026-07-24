@@ -11,6 +11,7 @@ object RetrofitClient {
     val retrofit by lazy {
         Retrofit.Builder()
             .baseUrl(BASE_URL)
+            .client(HttpClients.apiClient())
             .addConverterFactory(GsonConverterFactory.create())
             .build()
     }

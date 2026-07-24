@@ -12,8 +12,6 @@
         android:id="@+id/frameLayoutTop"
         android:layout_width="0dp"
         android:layout_height="?android:attr/actionBarSize"
-        android:layout_marginTop="0dp"
-        android:background="@color/alpineNavy"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
@@ -22,6 +20,8 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:background="@color/colorBackground"
+        android:clipToPadding="false"
+        android:paddingBottom="24dp"
         android:scrollbars="none"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -31,8 +31,6 @@
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
-
-
             <androidx.cardview.widget.CardView
                 android:id="@+id/cardViewApplicationSettings"
                 android:layout_width="0dp"
@@ -166,6 +164,8 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="30dp"
+                        android:focusable="false"
+                        android:focusableInTouchMode="false"
                         android:scaleX="1.5"
                         android:scaleY="1.5"
                         app:layout_constraintBottom_toBottomOf="@+id/textViewChangeTheme"

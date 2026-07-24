@@ -66,9 +66,10 @@ class UsefulInformationFragment : Fragment() {
     }
 
     private fun setUpFragmentName() {
-        (activity as MainActivity).supportActionBar?.title = ""
-        val title1TextView = (activity as MainActivity).findViewById<TextView>(R.id.title1)
-        val toolbar = (activity as MainActivity).findViewById<Toolbar>(R.id.toolbar)
+        val mainActivity = activity as? MainActivity ?: return
+        mainActivity.supportActionBar?.title = ""
+        val title1TextView = mainActivity.findViewById<TextView>(R.id.title1)
+        val toolbar = mainActivity.findViewById<Toolbar>(R.id.toolbar)
 
         if (title1TextView != null) {
             title1TextView.visibility = View.VISIBLE

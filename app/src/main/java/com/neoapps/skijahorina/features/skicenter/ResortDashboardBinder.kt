@@ -46,29 +46,28 @@ object ResortDashboardBinder {
             context.getString(R.string.resort_data_unavailable)
         }
 
-        bindStatusChip(binding.hubStatusChip, resolveStatus(lifts))
+        bindStatusChip(binding.hubStatusChip, resolveStatus(lifts), lifts.isEmpty())
         bindLiftSnapshot(binding.hubLiftsSnapshotList, inflater, lifts)
     }
 
     private fun resolveStatus(lifts: List<LiftInfo>): ResortStatus {
         if (lifts.isEmpty()) return ResortStatus.UNKNOWN
         val open = lifts.count { it.liftStatus() == LiftStatus.OPEN }
-        val closed = lifts.count { it.liftStatus() == LiftStatus.CLOSED }
         return when {
             open == lifts.size -> ResortStatus.OPEN
-            open == 0 && closed == lifts.size -> ResortStatus.CLOSED
             open > 0 -> ResortStatus.PARTIAL
-            else -> ResortStatus.UNKNOWN
+            else -> ResortStatus.CLOSED
         }
     }
 
-    private fun bindStatusChip(chip: TextView, status: ResortStatus) {
+    private fun bindStatusChip(chip: TextView, status: ResortStatus, noLiftData: Boolean) {
         chip.text = chip.context.getString(
-            when (status) {
-                ResortStatus.OPEN -> R.string.resort_status_open
-                ResortStatus.PARTIAL -> R.string.resort_status_partial
-                ResortStatus.CLOSED -> R.string.resort_status_closed
-                ResortStatus.UNKNOWN -> R.string.resort_status_unknown
+            when {
+                noLiftData -> R.string.resort_status_no_data
+                status == ResortStatus.OPEN -> R.string.resort_status_open
+                status == ResortStatus.PARTIAL -> R.string.resort_status_partial
+                status == ResortStatus.CLOSED -> R.string.resort_status_closed
+                else -> R.string.resort_status_unknown
             }
         )
         val backgroundRes = when (status) {

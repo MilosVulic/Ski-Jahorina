@@ -40,7 +40,7 @@ object IconWorkingIndicatorSetter {
     private fun liftStatusFrom(inFunction: String): LiftStatus {
         val status = inFunction.trim()
         return when {
-            status.equals("unknown", ignoreCase = true) -> LiftStatus.ON_HOLD
+            isOnHoldStatus(status) -> LiftStatus.ON_HOLD
             isOpenStatus(status) -> LiftStatus.OPEN
             isClosedStatus(status) -> LiftStatus.CLOSED
             else -> LiftStatus.CLOSED
