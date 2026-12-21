@@ -34,8 +34,8 @@ android {
         applicationId "com.neoapps.skijahorina"
         minSdk 30
         targetSdk 36
-        versionCode 31
-        versionName "1.2.7"
+        versionCode 33
+        versionName "1.2.9"
 
         buildConfigField "boolean", "RESORT_API_ENABLED", "true"
         buildConfigField "String", "RESORT_API_BASE_URL", '""'

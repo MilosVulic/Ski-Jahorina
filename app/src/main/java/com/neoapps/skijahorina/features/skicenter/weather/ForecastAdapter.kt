@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.neoapps.skijahorina.R
+import com.neoapps.skijahorina.common.ForecastLocalizer
 import com.neoapps.skijahorina.common.IconWeatherSetter
 
 class ForecastAdapter : ListAdapter<ForecastDay, ForecastAdapter.ViewHolder>(DIFF) {
@@ -23,7 +24,7 @@ class ForecastAdapter : ListAdapter<ForecastDay, ForecastAdapter.ViewHolder>(DIF
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val forecastInfo = getItem(position)
 
-        holder.textViewDay.text = forecastInfo.day
+        holder.textViewDay.text = ForecastLocalizer.localizeDay(forecastInfo.day)
         holder.textViewDate.text = forecastInfo.date
 
         val wind = forecastInfo.windSpeed

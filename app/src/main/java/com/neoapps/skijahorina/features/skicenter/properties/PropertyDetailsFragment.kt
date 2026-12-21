@@ -249,9 +249,14 @@ class PropertyDetailsFragment : Fragment() {
     }
 
     private fun setUpFragmentName() {
-        (activity as MainActivity).supportActionBar?.title = ""
-        val title1TextView = (activity as MainActivity).findViewById<TextView>(R.id.title1)
-        title1TextView?.visibility = View.GONE
+        val mainActivity = activity as? MainActivity ?: return
+        mainActivity.supportActionBar?.title = ""
+        val title1TextView = mainActivity.findViewById<TextView>(R.id.title1)
+
+        if (title1TextView != null) {
+            title1TextView.visibility = View.VISIBLE
+            title1TextView.text = getString(R.string.property_details)
+        }
     }
 
     private fun setTheVisibilityOfTheBasicContacts(property: Property) {

@@ -14,6 +14,7 @@ import com.neoapps.skijahorina.common.SnowDepthFormatter
 import com.neoapps.skijahorina.common.liftStatus
 import com.neoapps.skijahorina.common.openCount
 import com.neoapps.skijahorina.databinding.FragmentSkiCenterDetailsBinding
+import com.neoapps.skijahorina.common.LiftDisplayName
 import com.neoapps.skijahorina.features.skicenter.lifts.LiftInfo
 import com.neoapps.skijahorina.features.skicenter.weather.parseCachedLifts
 
@@ -104,7 +105,8 @@ object ResortDashboardBinder {
             dot.setBackgroundResource(
                 if (isOpen) R.drawable.bg_hub_status_dot_open else R.drawable.bg_hub_status_dot_closed
             )
-            row.findViewById<TextView>(R.id.liftSnapshotName).text = lift.name
+            row.findViewById<TextView>(R.id.liftSnapshotName).text =
+                LiftDisplayName.forHubSnapshot(lift.name)
             container.addView(row)
         }
     }

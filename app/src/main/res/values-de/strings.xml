@@ -67,7 +67,7 @@
     <string name="video_unavailable">Webcam nicht verfügbar</string>
     <string name="retry">Erneut versuchen</string>
     <string name="play_webcam">Webcam abspielen</string>
-    <string name="about_contact_email">Contact Email</string>
+    <string name="about_contact_email">Kontakt-E-Mail</string>
     <string name="about_email">info@neoapps.co</string>
     <string name="about_social">Social</string>
 
@@ -121,7 +121,7 @@
     <string name="cd_map_and_cams">Karte und Kameras</string>
     <string name="cd_lifts">Lifte</string>
     <string name="cd_weather">Wetter</string>
-    <string name="cd_apartments">Apartments</string>
+    <string name="cd_apartments">Ferienwohnungen</string>
     <string name="cd_ski_map">Pistenkarte</string>
     <string name="cd_navigate_back">Zurück</string>
     <string name="resort_name_jahorina">Jahorina</string>
@@ -146,7 +146,7 @@
     <string name="hub_lifts_label">Lifte</string>
     <string name="hub_lifts_ratio">%1$d/%2$d</string>
     <string name="hub_webcam_preview">Webcams öffnen</string>
-    <string name="hub_apartments">Apartments</string>
+    <string name="hub_apartments">Ferienwohnungen</string>
     <string name="hub_useful_info">Nützliche Infos</string>
     <string name="hub_restaurants">Restaurants</string>
     <string name="list_summary_lifts">%1$d von %2$d Liften geöffnet</string>
@@ -170,12 +170,12 @@
     <string name="property_details">Unterkunftsdetails</string>
     <string name="read_more">Mehr lesen</string>
     <string name="read_less">Weniger anzeigen</string>
-    <string name="apartments">Apartments</string>
+    <string name="apartments">Ferienwohnungen</string>
 
     <string name="default_number_property">+387 65 904 660</string>
     <string name="default_email_property">info@jahorinaprestige.com</string>
     <string name="default_website_property">https://jahorinaprestige.com/apartmani-na-jahorini/</string>
-    <string name="default_subject">Apartments-Information</string>
+    <string name="default_subject">Ferienwohnungen – Info</string>
     <string name="property_description">Beschreibung</string>
     <string name="phone">Telefon</string>
     <string name="email">E-Mail</string>

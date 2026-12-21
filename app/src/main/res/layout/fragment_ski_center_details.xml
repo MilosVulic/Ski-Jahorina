@@ -7,12 +7,14 @@
     android:background="@color/colorBackground"
     android:clipToPadding="false"
     android:overScrollMode="never"
-    android:paddingBottom="24dp"
+    android:paddingBottom="40dp"
     tools:context=".features.skicenter.SkiCenterDetailsFragment">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:orientation="vertical">
 
         <FrameLayout
@@ -445,6 +447,7 @@
             android:layout_marginStart="16dp"
             android:layout_marginTop="10dp"
             android:layout_marginEnd="16dp"
+            android:layout_marginBottom="24dp"
             android:clickable="true"
             android:focusable="true"
             app:cardBackgroundColor="@color/colorCardBackgroundSettings"

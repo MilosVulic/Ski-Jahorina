@@ -179,6 +179,6 @@
     <string name="default_subject">Информация об апартаментах</string>
     <string name="property_description">Описание</string>
     <string name="phone">Телефон</string>
-    <string name="email">Email</string>
+    <string name="email">Эл. почта</string>
     <string name="website">Сайт</string>
 </resources>
